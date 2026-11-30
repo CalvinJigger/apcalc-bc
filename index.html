@@ -18644,7 +18644,14 @@ function buildQueue(type){
 function emptyView(title, icon, head, text, btn){ return bar(title) + '<div class="empty">' + I(icon) + '<b>' + head + '</b><p>' + text + '</p>' + (btn || '<button class="btn" data-act="back" style="margin-top:16px">回首页</button>') + '</div>'; }
 function optText(o, L){ var s = String(o); var m = /^\s*([A-Ha-h])\s*[\.．、:：)）]\s*/.exec(s); return (m && m[1].toUpperCase() === L) ? s.slice(m[0].length) : s; }
 VIEWS.quiz = function(){
+  var _fresh = !V.x.built;
   buildQueue('q');
+  if (_fresh && !V.x.pick && !V.x.one && !V.x.forceStart && !V.x.shuffle && !V.x.only){
+    for (var _i = 0; _i < V.queue.length; _i++){
+      if (!S.g[V.queue[_i]]){ V.pos = _i; break; }
+      if (_i === V.queue.length - 1){ V.pos = V.queue.length; }
+    }
+  }
   if (!V.queue.length) return V.x.only ? emptyView(modeTitle('刷题'), 'check', '都会了', '这一组的题你都标了「会」。', '<button class="btn" data-act="again" data-mode="all" style="margin-top:16px">全部再做一遍</button>') : emptyView(modeTitle('刷题'), 'quiz', '这里还没有题', '这份复习包里没放题。');
   if (V.pos >= V.queue.length) return roundEnd('刷题', '道');
   var it = cur(), mcq = Array.isArray(it.options) && it.options.length, multi = mcq && isMulti(it);
@@ -21764,7 +21771,7 @@ document.addEventListener('click', safely(function(e){
     return;
   }
   if (a === 'again'){
-    var mode = el.getAttribute('data-mode'), name = V.name, topic = V.topic; UNDO = null; inkReset(); V = newV(name, topic);
+    var mode = el.getAttribute('data-mode'), name = V.name, topic = V.topic; UNDO = null; inkReset(); V = newV(name, topic); V.x.forceStart = true;
     if (mode === 'miss') V.x.only = true; if (mode === 'shuffle') V.x.shuffle = true; paint('fwd'); return;
   }
   if (a === 'mopen'){ V.x.cur = el.getAttribute('data-id'); V.open = false; V.x.again = false; FX.next = true; paint('fwd'); return; }
